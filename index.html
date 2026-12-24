@@ -7,8 +7,6 @@
     <style>
         :root {
             --font-scale: 1;
-            --accent-pink: #ff2a85;
-            --accent-purple: #7b2cbf;
             --glass-bg: rgba(255, 255, 255, 0.06);
             --glass-border: rgba(255, 255, 255, 0.14);
         }
@@ -29,10 +27,9 @@
             min-height: 100vh;
             color: #ffffff;
             overflow-x: hidden;
-            /* Зимний переливающийся фон: синий, черный, фиолетовый */
-            background: linear-gradient(-45deg, #05050a, #0b1938, #1f0c36, #070913);
+            background: linear-gradient(-45deg, #040409, #0b1c40, #240b3b, #060812);
             background-size: 400% 400%;
-            animation: winterGradient 14s ease infinite;
+            animation: winterGradient 12s ease infinite;
         }
 
         @keyframes winterGradient {
@@ -41,7 +38,6 @@
             100% { background-position: 0% 50%; }
         }
 
-        /* Холст для снега */
         #snowCanvas {
             position: fixed;
             top: 0;
@@ -56,14 +52,14 @@
         #preloader {
             position: fixed;
             inset: 0;
-            background: #06060c;
+            background: #05050a;
             z-index: 9999;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             animation: fadeOutPreloader 0.4s ease forwards;
-            animation-delay: 1.6s; /* 1.6с анимация + 0.4с растворение = ровно 2 секунды */
+            animation-delay: 1.6s;
         }
 
         @keyframes fadeOutPreloader {
@@ -84,19 +80,18 @@
         }
 
         @keyframes popIn {
-            0% { transform: scale(0.3) rotate(-40deg); opacity: 0; }
+            0% { transform: scale(0.3) rotate(-45deg); opacity: 0; }
             100% { transform: scale(1) rotate(0deg); opacity: 1; }
         }
 
-        /* Звездочки вокруг круга при входе */
         .sparkle {
             position: absolute;
             fill: #ffd166;
-            animation: twinkle 1.2s ease-in-out infinite alternate;
+            animation: twinkle 1s ease-in-out infinite alternate;
         }
-        .sp-1 { width: 18px; top: -5px; right: 5px; animation-delay: 0.1s; }
-        .sp-2 { width: 14px; bottom: 5px; left: 0px; animation-delay: 0.3s; }
-        .sp-3 { width: 12px; top: 15px; left: -10px; animation-delay: 0.5s; }
+        .sp-1 { width: 20px; top: -4px; right: 4px; animation-delay: 0.1s; }
+        .sp-2 { width: 15px; bottom: 4px; left: 0px; animation-delay: 0.3s; }
+        .sp-3 { width: 13px; top: 16px; left: -12px; animation-delay: 0.5s; }
 
         @keyframes twinkle {
             0% { transform: scale(0.5) rotate(0deg); opacity: 0.3; }
@@ -104,16 +99,16 @@
         }
 
         .loader-title {
-            margin-top: 18px;
-            font-size: 2rem;
+            margin-top: 20px;
+            font-size: 2.2rem;
             font-weight: 900;
-            letter-spacing: 6px;
-            background: linear-gradient(90deg, #ff2a85, #b5179e, #4cc9f0);
+            letter-spacing: 7px;
+            background: linear-gradient(90deg, #ff2a85, #c77dff, #4cc9f0);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             opacity: 0;
-            transform: translateY(12px);
-            animation: textSlideUp 0.8s ease forwards 0.4s;
+            transform: translateY(16px);
+            animation: textSlideUp 0.8s ease forwards 0.35s;
         }
 
         @keyframes textSlideUp {
@@ -123,7 +118,7 @@
             }
         }
 
-        /* ================= ШАПКА САЙТА (HEADER) ================= */
+        /* ================= ШАПКА САЙТА ================= */
         header {
             position: relative;
             z-index: 10;
@@ -147,7 +142,7 @@
             font-size: 1.5rem;
             font-weight: 800;
             letter-spacing: 2px;
-            background: linear-gradient(90deg, #ffffff, #d8b4fe);
+            background: linear-gradient(90deg, #ffffff, #e0aaff);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
@@ -175,7 +170,7 @@
         }
 
         .icon-btn:hover, .icon-btn.active {
-            background: rgba(181, 23, 158, 0.28);
+            background: rgba(255, 42, 133, 0.25);
             border-color: #ff2a85;
             transform: translateY(-2px);
         }
@@ -185,32 +180,31 @@
             height: 21px;
         }
 
-        /* Счетчик лайков на сердечке */
         .badge {
             position: absolute;
-            top: -4px;
-            right: -4px;
+            top: -5px;
+            right: -5px;
             background: #ff2a85;
             color: #fff;
             font-size: 0.65rem;
             font-weight: 700;
-            padding: 2px 5px;
+            padding: 2px 6px;
             border-radius: 10px;
         }
 
-        /* ================= ПАНЕЛЬ НАСТРОЕК ================= */
+        /* ================= НАСТРОЙКИ ================= */
         .settings-panel {
             position: fixed;
-            top: 72px;
+            top: 74px;
             right: 20px;
             width: 290px;
-            background: rgba(13, 15, 28, 0.92);
+            background: rgba(12, 14, 26, 0.94);
             border: 1px solid var(--glass-border);
             backdrop-filter: blur(16px);
             border-radius: 18px;
             padding: 18px;
             z-index: 100;
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.65);
             display: none;
             flex-direction: column;
             gap: 14px;
@@ -218,19 +212,13 @@
 
         .settings-panel.open {
             display: flex;
-            animation: fadeInMenu 0.2s ease;
-        }
-
-        @keyframes fadeInMenu {
-            from { opacity: 0; transform: translateY(-8px); }
-            to { opacity: 1; transform: translateY(0); }
         }
 
         .settings-title {
             font-size: 1rem;
             font-weight: 700;
-            color: #e2e8f0;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
+            color: #f1f5f9;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
             padding-bottom: 8px;
         }
 
@@ -242,7 +230,6 @@
             color: #cbd5e1;
         }
 
-        /* Переключатели (Toggle) */
         .switch {
             position: relative;
             width: 44px;
@@ -257,9 +244,9 @@
             position: absolute;
             cursor: pointer;
             inset: 0;
-            background-color: rgba(255,255,255,0.15);
+            background-color: rgba(255, 255, 255, 0.15);
             border-radius: 24px;
-            transition: .3s;
+            transition: 0.3s;
         }
         .slider:before {
             position: absolute;
@@ -270,7 +257,7 @@
             bottom: 3px;
             background-color: white;
             border-radius: 50%;
-            transition: .3s;
+            transition: 0.3s;
         }
         input:checked + .slider {
             background: linear-gradient(90deg, #ff2a85, #7b2cbf);
@@ -279,14 +266,13 @@
             transform: translateX(20px);
         }
 
-        /* Кнопки шрифта и языка */
         .pill-group {
             display: flex;
             gap: 6px;
         }
         .pill-btn {
-            background: rgba(255,255,255,0.1);
-            border: 1px solid rgba(255,255,255,0.15);
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.15);
             color: #fff;
             padding: 4px 10px;
             border-radius: 8px;
@@ -299,7 +285,7 @@
             border-color: #ff2a85;
         }
 
-        /* ================= ГЛАВНЫЙ ЭКРАН (ПРИМЕР КОНТЕНТА) ================= */
+        /* ================= ГЛАВНЫЙ ЭКРАН ================= */
         main {
             position: relative;
             z-index: 5;
@@ -331,12 +317,21 @@
 </head>
 <body>
 
-    <!-- Снег на фоне -->
     <canvas id="snowCanvas"></canvas>
 
-    <!-- 1. ЭКРАН ЗАГРУЗКИ (2 СЕКУНДЫ) -->
+    <!-- ЭКРАН ЗАГРУЗКИ (2 СЕКУНДЫ) -->
     <div id="preloader">
         <div class="loader-orbit">
-            <!-- Звездочки -->
             <svg class="sparkle sp-1" viewBox="0 0 24 24"><path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/></svg>
             <svg class="sparkle sp-2" viewBox="0 0 24 24"><path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/></svg>
+            <svg class="sparkle sp-3" viewBox="0 0 24 24"><path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/></svg>
+
+            <!-- Фиолетово-розовый круг с разрезом под 75 градусов -->
+            <svg width="76" height="76" viewBox="0 0 100 100">
+                <defs>
+                    <linearGradient id="starkGradBig" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#ff2a85"/>
+                        <stop offset="100%" stop-color="#7b2cbf"/>
+                    </linearGradient>
+                    <mask id="cut75Big">
+                        <rect width="100" height="100" fill="white"/>
