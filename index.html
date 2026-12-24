@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STARK — Telegram Stars & Premium</title>
+    <style>
+        :root {
+            --font-scale: 1;
+            --accent-pink: #ff2a85;
+            --accent-purple: #7b2cbf;
+            --glass-bg: rgba(255, 255, 255, 0.06);
+            --glass-border: rgba(255, 255, 255, 0.14);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        html {
+            font-size: calc(16px * var(--font-scale));
+            transition: font-size 0.2s ease;
+        }
+
+        body {
+            min-height: 100vh;
+            color: #ffffff;
+            overflow-x: hidden;
+            /* Зимний переливающийся фон: синий, черный, фиолетовый */
+            background: linear-gradient(-45deg, #05050a, #0b1938, #1f0c36, #070913);
+            background-size: 400% 400%;
+            animation: winterGradient 14s ease infinite;
+        }
+
+        @keyframes winterGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Холст для снега */
+        #snowCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* ================= ПРЕЛОАДЕР (2 СЕКУНДЫ) ================= */
+        #preloader {
+            position: fixed;
+            inset: 0;
+            background: #06060c;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            animation: fadeOutPreloader 0.4s ease forwards;
+            animation-delay: 1.6s; /* 1.6с анимация + 0.4с растворение = ровно 2 секунды */
+        }
+
+        @keyframes fadeOutPreloader {
+            to {
+                opacity: 0;
+                visibility: hidden;
+            }
+        }
+
+        .loader-orbit {
+            position: relative;
+            width: 110px;
+            height: 110px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: popIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.3) rotate(-40deg); opacity: 0; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        /* Звездочки вокруг круга при входе */
+        .sparkle {
+            position: absolute;
+            fill: #ffd166;
+            animation: twinkle 1.2s ease-in-out infinite alternate;
+        }
+        .sp-1 { width: 18px; top: -5px; right: 5px; animation-delay: 0.1s; }
+        .sp-2 { width: 14px; bottom: 5px; left: 0px; animation-delay: 0.3s; }
+        .sp-3 { width: 12px; top: 15px; left: -10px; animation-delay: 0.5s; }
+
+        @keyframes twinkle {
+            0% { transform: scale(0.5) rotate(0deg); opacity: 0.3; }
+            100% { transform: scale(1.2) rotate(25deg); opacity: 1; }
+        }
+
+        .loader-title {
+            margin-top: 18px;
+            font-size: 2rem;
+            font-weight: 900;
+            letter-spacing: 6px;
+            background: linear-gradient(90deg, #ff2a85, #b5179e, #4cc9f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            opacity: 0;
+            transform: translateY(12px);
+            animation: textSlideUp 0.8s ease forwards 0.4s;
+        }
+
+        @keyframes textSlideUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ================= ШАПКА САЙТА (HEADER) ================= */
+        header {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: #fff;
+        }
+
+        .brand-name {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, #ffffff, #d8b4fe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .icon-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .icon-btn:hover, .icon-btn.active {
+            background: rgba(181, 23, 158, 0.28);
+            border-color: #ff2a85;
+            transform: translateY(-2px);
+        }
+
+        .icon-btn svg {
+            width: 21px;
+            height: 21px;
+        }
+
+        /* Счетчик лайков на сердечке */
+        .badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: #ff2a85;
+            color: #fff;
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 2px 5px;
+            border-radius: 10px;
+        }
+
+        /* ================= ПАНЕЛЬ НАСТРОЕК ================= */
+        .settings-panel {
+            position: fixed;
+            top: 72px;
+            right: 20px;
+            width: 290px;
+            background: rgba(13, 15, 28, 0.92);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(16px);
+            border-radius: 18px;
+            padding: 18px;
+            z-index: 100;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+            display: none;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .settings-panel.open {
+            display: flex;
+            animation: fadeInMenu 0.2s ease;
+        }
+
+        @keyframes fadeInMenu {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .settings-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #e2e8f0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 8px;
+        }
+
+        .setting-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: #cbd5e1;
+        }
+
+        /* Переключатели (Toggle) */
+        .switch {
+            position: relative;
+            width: 44px;
+            height: 24px;
+        }
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background-color: rgba(255,255,255,0.15);
+            border-radius: 24px;
+            transition: .3s;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            border-radius: 50%;
+            transition: .3s;
+        }
+        input:checked + .slider {
+            background: linear-gradient(90deg, #ff2a85, #7b2cbf);
+        }
+        input:checked + .slider:before {
+            transform: translateX(20px);
+        }
+
+        /* Кнопки шрифта и языка */
+        .pill-group {
+            display: flex;
+            gap: 6px;
+        }
+        .pill-btn {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.15);
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .pill-btn.active, .pill-btn:hover {
+            background: #ff2a85;
+            border-color: #ff2a85;
+        }
+
+        /* ================= ГЛАВНЫЙ ЭКРАН (ПРИМЕР КОНТЕНТА) ================= */
+        main {
+            position: relative;
+            z-index: 5;
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 0 20px;
+            text-align: center;
+        }
+
+        .hero-box {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(12px);
+            border-radius: 24px;
+            padding: 36px 20px;
+            margin-top: 10px;
+        }
+
+        .hero-box h1 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+
+        .hero-box p {
+            color: #94a3b8;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Снег на фоне -->
+    <canvas id="snowCanvas"></canvas>
+
+    <!-- 1. ЭКРАН ЗАГРУЗКИ (2 СЕКУНДЫ) -->
+    <div id="preloader">
+        <div class="loader-orbit">
+            <!-- Звездочки -->
+            <svg class="sparkle sp-1" viewBox="0 0 24 24"><path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/></svg>
+            <svg class="sparkle sp-2" viewBox="0 0 24 24"><path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/></svg>
