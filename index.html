@@ -1,337 +1,264 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>STARK — Telegram Stars & Premium</title>
-    <style>
-        :root {
-            --font-scale: 1;
-            --glass-bg: rgba(255, 255, 255, 0.06);
-            --glass-border: rgba(255, 255, 255, 0.14);
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STARK</title>
+<style>
+:root { --fs: 1; }
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+html { font-size: calc(16px * var(--fs)); }
+body {
+  min-height: 100vh; color: #fff; overflow-x: hidden;
+  background: linear-gradient(-45deg, #040409, #0b1c40, #240b3b, #060812);
+  background-size: 400% 400%;
+  animation: bgMove 10s ease infinite;
+}
+@keyframes bgMove {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+#snow { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-        }
+/* Прелоадер 2 сек */
+#loader {
+  position: fixed; inset: 0; background: #05050a; z-index: 999;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  animation: hideLoader 0.4s ease forwards 1.6s;
+}
+@keyframes hideLoader { to { opacity: 0; visibility: hidden; } }
 
-        html {
-            font-size: calc(16px * var(--font-scale));
-            transition: font-size 0.2s ease;
-        }
+.orbit {
+  position: relative; width: 110px; height: 110px;
+  display: flex; align-items: center; justify-content: center;
+  animation: zoomIn 0.7s ease forwards;
+}
+@keyframes zoomIn {
+  from { transform: scale(0.3) rotate(-45deg); opacity: 0; }
+  to { transform: scale(1) rotate(0); opacity: 1; }
+}
 
-        body {
-            min-height: 100vh;
-            color: #ffffff;
-            overflow-x: hidden;
-            background: linear-gradient(-45deg, #040409, #0b1c40, #240b3b, #060812);
-            background-size: 400% 400%;
-            animation: winterGradient 12s ease infinite;
-        }
+/* Разрезанный круг под 75 градусов */
+.stark-circle {
+  position: relative; border-radius: 50%;
+  transform: rotate(-75deg);
+}
+.stark-circle::before, .stark-circle::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: linear-gradient(135deg, #ff2a85, #7b2cbf);
+}
+.stark-circle::before { clip-path: polygon(0 0, 100% 0, 100% 46%, 0 46%); }
+.stark-circle::after { clip-path: polygon(0 54%, 100% 54%, 100% 100%, 0 100%); opacity: 0.85; }
 
-        @keyframes winterGradient {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
+.circle-lg { width: 76px; height: 76px; }
+.circle-sm { width: 34px; height: 34px; flex-shrink: 0; }
 
-        #snowCanvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 1;
-        }
+/* 3 звездочки */
+.star {
+  position: absolute; color: #ffd166; font-size: 20px;
+  text-shadow: 0 0 8px #ffd166;
+  animation: blink 0.8s infinite alternate;
+}
+.s1 { top: -2px; right: 6px; }
+.s2 { bottom: 4px; left: 2px; font-size: 16px; animation-delay: 0.25s; }
+.s3 { top: 16px; left: -10px; font-size: 14px; animation-delay: 0.5s; }
+@keyframes blink {
+  from { transform: scale(0.6); opacity: 0.3; }
+  to { transform: scale(1.25); opacity: 1; }
+}
 
-        /* ================= ПРЕЛОАДЕР (2 СЕКУНДЫ) ================= */
-        #preloader {
-            position: fixed;
-            inset: 0;
-            background: #05050a;
-            z-index: 9999;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            animation: fadeOutPreloader 0.4s ease forwards;
-            animation-delay: 1.6s;
-        }
+/* Анимация текста STARK */
+.loader-text {
+  margin-top: 18px; font-size: 2.2rem; font-weight: 900; letter-spacing: 6px;
+  background: linear-gradient(90deg, #ff2a85, #c77dff, #4cc9f0);
+  -webkit-background-clip: text; color: transparent;
+  opacity: 0; transform: translateY(15px);
+  animation: textUp 0.7s ease forwards 0.35s;
+}
+@keyframes textUp { to { opacity: 1; transform: translateY(0); } }
 
-        @keyframes fadeOutPreloader {
-            to {
-                opacity: 0;
-                visibility: hidden;
-            }
-        }
+/* Шапка */
+.topbar {
+  position: relative; z-index: 10; max-width: 900px; margin: 0 auto;
+  padding: 16px 20px; display: flex; align-items: center; justify-content: space-between;
+}
+.logo-wrap { display: flex; align-items: center; gap: 12px; }
+.logo-text { font-size: 1.5rem; font-weight: 800; letter-spacing: 2px; }
 
-        .loader-orbit {
-            position: relative;
-            width: 110px;
-            height: 110px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            animation: popIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
+.actions { display: flex; gap: 10px; }
+.btn-icon {
+  width: 42px; height: 42px; border-radius: 12px; position: relative;
+  background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.15);
+  color: #fff; font-size: 1.1rem; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.btn-icon:hover { border-color: #ff2a85; background: rgba(255,42,133,0.2); }
+.badge {
+  position: absolute; top: -5px; right: -5px; background: #ff2a85;
+  font-size: 0.7rem; font-weight: 700; padding: 1px 6px; border-radius: 10px;
+}
 
-        @keyframes popIn {
-            0% { transform: scale(0.3) rotate(-45deg); opacity: 0; }
-            100% { transform: scale(1) rotate(0deg); opacity: 1; }
-        }
+/* Окно настроек */
+.menu {
+  position: fixed; top: 72px; right: 20px; width: 280px; z-index: 50;
+  background: rgba(12, 14, 28, 0.95); border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 16px; padding: 16px; display: none; flex-direction: column; gap: 12px;
+}
+.menu.show { display: flex; }
+.row { display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; }
+.pill {
+  background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+  color: #fff; padding: 4px 9px; border-radius: 8px; cursor: pointer; font-size: 0.8rem;
+}
+.pill.active { background: #ff2a85; border-color: #ff2a85; }
 
-        .sparkle {
-            position: absolute;
-            fill: #ffd166;
-            animation: twinkle 1s ease-in-out infinite alternate;
-        }
-        .sp-1 { width: 20px; top: -4px; right: 4px; animation-delay: 0.1s; }
-        .sp-2 { width: 15px; bottom: 4px; left: 0px; animation-delay: 0.3s; }
-        .sp-3 { width: 13px; top: 16px; left: -12px; animation-delay: 0.5s; }
-
-        @keyframes twinkle {
-            0% { transform: scale(0.5) rotate(0deg); opacity: 0.3; }
-            100% { transform: scale(1.2) rotate(25deg); opacity: 1; }
-        }
-
-        .loader-title {
-            margin-top: 20px;
-            font-size: 2.2rem;
-            font-weight: 900;
-            letter-spacing: 7px;
-            background: linear-gradient(90deg, #ff2a85, #c77dff, #4cc9f0);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            opacity: 0;
-            transform: translateY(16px);
-            animation: textSlideUp 0.8s ease forwards 0.35s;
-        }
-
-        @keyframes textSlideUp {
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        /* ================= ШАПКА САЙТА ================= */
-        header {
-            position: relative;
-            z-index: 10;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 16px 20px;
-            max-width: 900px;
-            margin: 0 auto;
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            text-decoration: none;
-            color: #fff;
-        }
-
-        .brand-name {
-            font-size: 1.5rem;
-            font-weight: 800;
-            letter-spacing: 2px;
-            background: linear-gradient(90deg, #ffffff, #e0aaff);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .header-actions {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .icon-btn {
-            width: 42px;
-            height: 42px;
-            border-radius: 12px;
-            background: var(--glass-bg);
-            border: 1px solid var(--glass-border);
-            backdrop-filter: blur(10px);
-            color: #fff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            position: relative;
-        }
-
-        .icon-btn:hover, .icon-btn.active {
-            background: rgba(255, 42, 133, 0.25);
-            border-color: #ff2a85;
-            transform: translateY(-2px);
-        }
-
-        .icon-btn svg {
-            width: 21px;
-            height: 21px;
-        }
-
-        .badge {
-            position: absolute;
-            top: -5px;
-            right: -5px;
-            background: #ff2a85;
-            color: #fff;
-            font-size: 0.65rem;
-            font-weight: 700;
-            padding: 2px 6px;
-            border-radius: 10px;
-        }
-
-        /* ================= НАСТРОЙКИ ================= */
-        .settings-panel {
-            position: fixed;
-            top: 74px;
-            right: 20px;
-            width: 290px;
-            background: rgba(12, 14, 26, 0.94);
-            border: 1px solid var(--glass-border);
-            backdrop-filter: blur(16px);
-            border-radius: 18px;
-            padding: 18px;
-            z-index: 100;
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.65);
-            display: none;
-            flex-direction: column;
-            gap: 14px;
-        }
-
-        .settings-panel.open {
-            display: flex;
-        }
-
-        .settings-title {
-            font-size: 1rem;
-            font-weight: 700;
-            color: #f1f5f9;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            padding-bottom: 8px;
-        }
-
-        .setting-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-size: 0.9rem;
-            color: #cbd5e1;
-        }
-
-        .switch {
-            position: relative;
-            width: 44px;
-            height: 24px;
-        }
-        .switch input {
-            opacity: 0;
-            width: 0;
-            height: 0;
-        }
-        .slider {
-            position: absolute;
-            cursor: pointer;
-            inset: 0;
-            background-color: rgba(255, 255, 255, 0.15);
-            border-radius: 24px;
-            transition: 0.3s;
-        }
-        .slider:before {
-            position: absolute;
-            content: "";
-            height: 18px;
-            width: 18px;
-            left: 3px;
-            bottom: 3px;
-            background-color: white;
-            border-radius: 50%;
-            transition: 0.3s;
-        }
-        input:checked + .slider {
-            background: linear-gradient(90deg, #ff2a85, #7b2cbf);
-        }
-        input:checked + .slider:before {
-            transform: translateX(20px);
-        }
-
-        .pill-group {
-            display: flex;
-            gap: 6px;
-        }
-        .pill-btn {
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            color: #fff;
-            padding: 4px 10px;
-            border-radius: 8px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            cursor: pointer;
-        }
-        .pill-btn.active, .pill-btn:hover {
-            background: #ff2a85;
-            border-color: #ff2a85;
-        }
-
-        /* ================= ГЛАВНЫЙ ЭКРАН ================= */
-        main {
-            position: relative;
-            z-index: 5;
-            max-width: 900px;
-            margin: 20px auto;
-            padding: 0 20px;
-            text-align: center;
-        }
-
-        .hero-box {
-            background: var(--glass-bg);
-            border: 1px solid var(--glass-border);
-            backdrop-filter: blur(12px);
-            border-radius: 24px;
-            padding: 36px 20px;
-            margin-top: 10px;
-        }
-
-        .hero-box h1 {
-            font-size: 1.8rem;
-            margin-bottom: 10px;
-        }
-
-        .hero-box p {
-            color: #94a3b8;
-            font-size: 0.95rem;
-        }
-    </style>
+/* Контент */
+.container { position: relative; z-index: 5; max-width: 900px; margin: 20px auto; padding: 0 20px; }
+.card {
+  background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 22px; padding: 32px 20px; text-align: center;
+}
+.card h1 { font-size: 1.7rem; margin-bottom: 8px; }
+.card p { color: #94a3b8; font-size: 0.95rem; }
+</style>
 </head>
 <body>
 
-    <canvas id="snowCanvas"></canvas>
+<canvas id="snow"></canvas>
 
-    <!-- ЭКРАН ЗАГРУЗКИ (2 СЕКУНДЫ) -->
-    <div id="preloader">
-        <div class="loader-orbit">
-            <svg class="sparkle sp-1" viewBox="0 0 24 24"><path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/></svg>
-            <svg class="sparkle sp-2" viewBox="0 0 24 24"><path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/></svg>
-            <svg class="sparkle sp-3" viewBox="0 0 24 24"><path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/></svg>
+<div id="loader">
+  <div class="orbit">
+    <span class="star s1">✦</span>
+    <span class="star s2">✦</span>
+    <span class="star s3">✦</span>
+    <div class="stark-circle circle-lg"></div>
+  </div>
+  <div class="loader-text">STARK</div>
+</div>
 
-            <!-- Фиолетово-розовый круг с разрезом под 75 градусов -->
-            <svg width="76" height="76" viewBox="0 0 100 100">
-                <defs>
-                    <linearGradient id="starkGradBig" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="#ff2a85"/>
-                        <stop offset="100%" stop-color="#7b2cbf"/>
-                    </linearGradient>
-                    <mask id="cut75Big">
-                        <rect width="100" height="100" fill="white"/>
+<div class="topbar">
+  <div class="logo-wrap">
+    <div class="stark-circle circle-sm"></div>
+    <span class="logo-text">STARK</span>
+  </div>
+  <div class="actions">
+    <button class="btn-icon" title="Профиль">👤</button>
+    <button class="btn-icon" title="Избранное">🤍<span class="badge">0</span></button>
+    <button class="btn-icon" id="gearBtn" title="Настройки">⚙️</button>
+  </div>
+</div>
+
+<div class="menu" id="settingsMenu">
+  <strong id="tSet">Настройки</strong>
+  <div class="row">
+    <span id="tSnow">❄️ Снег</span>
+    <input type="checkbox" id="snowCheck" checked>
+  </div>
+  <div class="row">
+    <span id="tMusic">🎵 Музыка</span>
+    <input type="checkbox" id="musicCheck">
+  </div>
+  <div class="row">
+    <span id="tFont">🔤 Шрифт</span>
+    <div>
+      <button class="pill" onclick="setFont(0.9, this)">A-</button>
+      <button class="pill active" onclick="setFont(1, this)">A</button>
+      <button class="pill" onclick="setFont(1.15, this)">A+</button>
+    </div>
+  </div>
+  <div class="row">
+    <span id="tLang">🌐 Язык</span>
+    <div>
+      <button class="pill active" id="bRu" onclick="setLang('ru')">RU</button>
+      <button class="pill" id="bEn" onclick="setLang('en')">EN</button>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="card">
+    <h1 id="tTitle">Магазин Telegram Stars и Premium</h1>
+    <p id="tSub">Быстрая покупка звёзд и подписки без входа в аккаунт</p>
+  </div>
+</div>
+
+<script>
+setTimeout(() => {
+  const l = document.getElementById('loader');
+  if (l) l.remove();
+}, 2000);
+
+const gearBtn = document.getElementById('gearBtn');
+const menu = document.getElementById('settingsMenu');
+gearBtn.onclick = () => menu.classList.toggle('show');
+
+/* Снег */
+const c = document.getElementById('snow');
+const ctx = c.getContext('2d');
+let snowOn = true;
+let flakes = [];
+function resize() { c.width = innerWidth; c.height = innerHeight; }
+window.onresize = resize; resize();
+for (let i = 0; i < 60; i++) {
+  flakes.push({ x: Math.random()*c.width, y: Math.random()*c.height, r: Math.random()*2.5+1, s: Math.random()*0.8+0.4 });
+}
+function loop() {
+  ctx.clearRect(0, 0, c.width, c.height);
+  if (snowOn) {
+    ctx.fillStyle = 'rgba(255,255,255,0.8)';
+    ctx.beginPath();
+    for (let f of flakes) {
+      ctx.moveTo(f.x, f.y);
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI*2);
+      f.y += f.s;
+      if (f.y > c.height) { f.y = -5; f.x = Math.random()*c.width; }
+    }
+    ctx.fill();
+  }
+  requestAnimationFrame(loop);
+}
+loop();
+document.getElementById('snowCheck').onchange = e => snowOn = e.target.checked;
+
+/* Музыка */
+let actx, timer;
+document.getElementById('musicCheck').onchange = e => {
+  if (e.target.checked) {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    const notes =;
+    let i = 0;
+    timer = setInterval(() => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.frequency.value = notes[i++ % notes.length];
+      g.gain.setValueAtTime(0.03, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + 1.2);
+      o.connect(g); g.connect(actx.destination);
+      o.start(); o.stop(actx.currentTime + 1.2);
+    }, 850);
+  } else {
+    clearInterval(timer);
+  }
+};
+
+/* Шрифт и язык */
+function setFont(val, el) {
+  document.documentElement.style.setProperty('--fs', val);
+  el.parentElement.querySelectorAll('.pill').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+}
+function setLang(l) {
+  const ru = l === 'ru';
+  document.getElementById('tSet').textContent = ru ? 'Настройки' : 'Settings';
+  document.getElementById('tSnow').textContent = ru ? '❄️ Снег' : '❄️ Snow';
+  document.getElementById('tMusic').textContent = ru ? '🎵 Музыка' : '🎵 Music';
+  document.getElementById('tFont').textContent = ru ? '🔤 Шрифт' : '🔤 Font';
+  document.getElementById('tLang').textContent = ru ? '🌐 Язык' : '🌐 Language';
+  document.getElementById('tTitle').textContent = ru ? 'Магазин Telegram Stars и Premium' : 'Telegram Stars & Premium Store';
+  document.getElementById('tSub').textContent = ru ? 'Быстрая покупка звёзд и подписки без входа в аккаунт' : 'Instant Stars and Premium delivery without login';
+  document.getElementById('bRu').classList.toggle('active', ru);
+  document.getElementById('bEn').classList.toggle('active', !ru);
+}
+</script>
+</body>
+</html>
