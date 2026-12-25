@@ -21,7 +21,6 @@ body {
 }
 #snow { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
 
-/* Прелоадер 2 сек */
 #loader {
   position: fixed; inset: 0; background: #05050a; z-index: 999;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -67,7 +66,6 @@ body {
 }
 @keyframes textUp { to { opacity: 1; transform: translateY(0); } }
 
-/* Шапка */
 .topbar {
   position: relative; z-index: 10; max-width: 900px; margin: 0 auto;
   padding: 16px 20px; display: flex; align-items: center; justify-content: space-between;
@@ -88,7 +86,6 @@ body {
   font-size: 0.7rem; font-weight: 700; padding: 1px 6px; border-radius: 10px;
 }
 
-/* Настройки */
 .menu {
   position: fixed; top: 72px; right: 20px; width: 280px; z-index: 50;
   background: rgba(12, 14, 28, 0.96); border: 1px solid rgba(255,255,255,0.15);
@@ -102,7 +99,6 @@ body {
 }
 .pill.active { background: #ff2a85; border-color: #ff2a85; }
 
-/* Контент и Витрина */
 .container { position: relative; z-index: 5; max-width: 900px; margin: 10px auto; padding: 0 20px; }
 .hero {
   background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);
@@ -111,7 +107,6 @@ body {
 .hero h1 { font-size: 1.55rem; margin-bottom: 6px; }
 .hero p { color: #94a3b8; font-size: 0.9rem; }
 
-/* Вкладки категорий */
 .tabs { display: flex; gap: 10px; margin-bottom: 18px; }
 .tab-btn {
   flex: 1; padding: 12px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.15);
@@ -123,7 +118,6 @@ body {
   border-color: transparent; color: #fff;
 }
 
-/* Сетка ценников */
 .grid {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 14px;
 }
@@ -152,7 +146,6 @@ body {
 }
 .buy-btn:active { transform: scale(0.97); }
 
-/* Модальное окно покупки */
 .modal-bg {
   position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 100;
   display: none; align-items: center; justify-content: center; padding: 20px;
@@ -263,3 +256,9 @@ setTimeout(function() {
 }, 2000);
 
 var gearBtn = document.getElementById('gearBtn');
+var menu = document.getElementById('settingsMenu');
+gearBtn.onclick = function(e) {
+  e.stopPropagation();
+  menu.classList.toggle('show');
+};
+document.onclick = function(e) {
